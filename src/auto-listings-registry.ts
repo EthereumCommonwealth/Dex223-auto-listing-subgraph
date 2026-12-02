@@ -73,22 +73,24 @@ export function handleTokenListed(event: TokenListedEvent): void {
   if (token == null) {
     return
   }
-  token.numberAdditions = token.numberAdditions.plus(ONE_BI)
   let autoListing = AutoListing.load(listedBy.toHexString())
   if (autoListing == null) {
     log.error('AutoListing not found for address {}', [listedBy.toHexString()])
     return
   }
+  const listedById = getTokenListedId(addressERC20, addressERC223, listedBy)
+  if (TokenListed.load(listedById) != null) {
+    return
+  }
+
+  token.numberAdditions = token.numberAdditions.plus(ONE_BI)
   autoListing.totalTokens = autoListing.totalTokens.plus(ONE_BI)
   autoListing.lastUpdated = timestamp
-  const listedById = getTokenListedId(addressERC20, addressERC223, listedBy)
-  let tokenListed = TokenListed.load(listedById)
-  if (tokenListed == null) {
-    tokenListed = new TokenListed(listedById)
-    tokenListed.timestamp = timestamp
-    tokenListed.token = token.id
-    tokenListed.authListing = autoListing.id
-  }
+
+  let tokenListed = new TokenListed(listedById)
+  tokenListed.timestamp = timestamp
+  tokenListed.token = token.id
+  tokenListed.authListing = autoListing.id
 
   token.save()
   tokenListed.save()
