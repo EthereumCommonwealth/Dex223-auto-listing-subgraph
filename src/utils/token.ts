@@ -164,16 +164,22 @@ export function fetchNameAutoListing(autoListingAddress: Address): string {
 }
 
 export function fetchTokenInConverter(address: Address): boolean {
-  // Try getting ERC223 wrapper
+  // ERC-20 origin with an ERC-223 wrapper
   let resultERC223 = tokenConverterContract.try_getERC223WrapperFor(address)
-  if (!resultERC223.reverted) {
-    return resultERC223.value.toHexString() != ADDRESS_ZERO
+  if (!resultERC223.reverted && resultERC223.value.toHexString() != ADDRESS_ZERO) {
+    return true
   }
 
-  // Try getting ERC20 wrapper
+  // ERC-20 wrapper of an ERC-223 origin (e.g. D223)
+  let resultERC223Origin = tokenConverterContract.try_getERC223OriginFor(address)
+  if (!resultERC223Origin.reverted && resultERC223Origin.value.toHexString() != ADDRESS_ZERO) {
+    return true
+  }
+
+  // ERC-223 origin with an ERC-20 wrapper
   let resultERC20 = tokenConverterContract.try_getERC20WrapperFor(address)
-  if (!resultERC20.reverted) {
-    return resultERC20.value.toHexString() != ADDRESS_ZERO
+  if (!resultERC20.reverted && resultERC20.value.toHexString() != ADDRESS_ZERO) {
+    return true
   }
 
   return false
